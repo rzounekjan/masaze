@@ -45,12 +45,6 @@
           "maxLength": 128,
           "pattern": "^[a-zA-Z0-9_\\-]+$"
         },
-        "ownerUid": {
-          "type": "string",
-          "minLength": 4,
-          "maxLength": 128,
-          "pattern": "^[a-zA-Z0-9_\\-]+$"
-        },
         "createdAt": {
           "type": "string",
           "format": "date-time",
@@ -70,26 +64,19 @@
         "durationMin",
         "status",
         "bookingId",
-        "ownerUid",
         "createdAt",
         "updatedAt"
       ]
     },
     "Booking": {
       "title": "Booking",
-      "description": "Private client appointment record with PII restricted to the booking owner and verified studio admins.",
+      "description": "Write-only client appointment record containing PII. Guests can create a paired booking without login, and no client can read, list, update, or delete stored bookings.",
       "type": "object",
       "properties": {
         "slotId": {
           "type": "string",
           "minLength": 10,
           "maxLength": 64,
-          "pattern": "^[a-zA-Z0-9_\\-]+$"
-        },
-        "ownerUid": {
-          "type": "string",
-          "minLength": 4,
-          "maxLength": 128,
           "pattern": "^[a-zA-Z0-9_\\-]+$"
         },
         "serviceId": {
@@ -138,7 +125,7 @@
         },
         "status": {
           "type": "string",
-          "enum": ["confirmed", "pending_request", "completed", "cancelled"]
+          "enum": ["confirmed", "pending_request"]
         },
         "clientName": {
           "type": "string",
@@ -173,7 +160,6 @@
       },
       "required": [
         "slotId",
-        "ownerUid",
         "serviceId",
         "serviceName",
         "priceCzk",
@@ -191,42 +177,16 @@
         "createdAt",
         "updatedAt"
       ]
-    },
-    "AdminRecord": {
-      "title": "AdminRecord",
-      "description": "Trusted admin allowlist document checked by Firestore rules.",
-      "type": "object",
-      "properties": {
-        "role": {
-          "type": "string",
-          "enum": ["admin"]
-        },
-        "email": {
-          "type": "string",
-          "format": "email",
-          "minLength": 5,
-          "maxLength": 160
-        },
-        "createdAt": {
-          "type": "string",
-          "format": "date-time"
-        }
-      },
-      "required": ["role", "email", "createdAt"]
     }
   },
   "firestore": {
     "/bookedSlots/{slotId}": {
       "schema": { "$ref": "#/entities/BookedSlot" },
-      "description": "Public non-PII slot occupancy locks used to display available hours up to 30 days ahead and enforce atomic single-booking exclusivity."
+      "description": "Public non-PII slot occupancy locks used to display available hours up to 30 days ahead and enforce atomic single-booking exclusivity without requiring sign-in."
     },
     "/bookings/{bookingId}": {
       "schema": { "$ref": "#/entities/Booking" },
-      "description": "Private client appointment records containing PII, strictly readable and manageable only by the booking owner or verified studio admins."
-    },
-    "/admins/{adminUid}": {
-      "schema": { "$ref": "#/entities/AdminRecord" },
-      "description": "Read-only admin registry used for RBAC verification."
+      "description": "Write-only client appointment dropbox containing PII; publicly creatable only atomically with a valid bookedSlot, never readable, listable, updatable, or deletable from client SDKs."
     }
   }
 }

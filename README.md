@@ -1,15 +1,17 @@
 # Masáže na Ládví | Václav a Honza
 
-Moderní webová prezentace masérského a rehabilitačního studia v Praze 8 (OD Ládví) včetně všech 6 odborných článků a online rezervačního systému na 30 dní dopředu (Firebase Firestore).
+Moderní webová prezentace masérského a rehabilitačního studia v Praze 8 (OD Ládví) včetně všech 6 odborných článků a online rezervačního systému na 30 dní dopředu bez nutnosti přihlašování.
 
 ## Nasazení na GitHub Pages (`https://rzounekjan.github.io/masaze`)
 
 1. Synchronizujte tento projekt z AI Studia do repozitáře **`rzounekjan/masaze`** (tím se nahraje složka `.github/workflows/deploy.yml`, upravený `vite.config.ts` i správné cesty k obrázkům).
 2. V repozitáři `rzounekjan/masaze` otevřete **Settings → Pages → Build and deployment → Source** a zvolte **GitHub Actions**.
 3. Workflow `Deploy Masáže na Ládví to GitHub Pages` se spustí automaticky po nahrání změn do větve `main` (nebo ručně v záložce **Actions → Run workflow**) a nasadí web na `https://rzounekjan.github.io/masaze/`.
-4. Ve **Firebase Console** (projekt `ringed-marking-fz37z`) otevřete **Authentication → Settings → Authorized domains** a přidejte doménu `rzounekjan.github.io`, aby na GitHub Pages fungovalo přihlášení přes Google pro rezervace.
 
-## Automatické e-mailové notifikace
+## Rezervace bez přihlášení a automatické e-maily (`vimtolipnezty@gmail.com`)
 
-- GitHub Pages umí hostovat pouze statický frontend (rezervace do Firebase Firestore tam fungují plně, ale neběží tam Node.js server `server.ts` pro odesílání SMTP/Resend e-mailů).
-- Pro plný provoz včetně automatických e-mailů na `vimtolipnezty@gmail.com` a potvrzení klientům nasaďte aplikaci přes **AI Studio Publish (Cloud Run)** a v **Secrets** nastavte `SMTP_USER` + `SMTP_PASS` (nebo `RESEND_API_KEY`).
+- Klient vybere službu, maséra, den a hodinu a vyplní jen jednoduchý formulář (jméno, telefon, e-mail, případně poznámku). Přihlášení přes Google není potřeba.
+- Termín se okamžitě uloží a zablokuje v kalendáři (Firebase Firestore), takže nedojde ke dvojí rezervaci stejné hodiny.
+- E-mail se souhrnem termínu se odešle na **`vimtolipnezty@gmail.com`** i jako potvrzení na e-mail klienta:
+  - Na **AI Studio / Cloud Run** přes server (`server.ts`), pokud v **Secrets** nastavíte `SMTP_USER` + `SMTP_PASS` (nebo `RESEND_API_KEY`).
+  - Na **GitHub Pages** (nebo bez nastaveného SMTP) automaticky přes **FormSubmit** — při úplně první odeslané rezervaci přijde na `vimtolipnezty@gmail.com` jeden aktivační e-mail s odkazem, který stačí jednou kliknout a poté chodí všechny rezervace i potvrzení klientům automaticky.

@@ -1,0 +1,6 @@
+{
+  "name": "Masáže na Ládví | Václav a Honza",
+  "description": "Masáže, vykřupávání, SM systém, baňkování, prvky chiropraxe a online rezervace termínů v Praze 8 na Ládví.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

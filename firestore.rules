@@ -1,0 +1,229 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ---------------------------------------------------------
+    // Global Primitives
+    // ---------------------------------------------------------
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(ownerUid) {
+      return isSignedIn() && request.auth.uid == ownerUid;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'rzounekjan@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    // ---------------------------------------------------------
+    // Validation Blueprints (Synchronized with firebase-blueprint.json)
+    // ---------------------------------------------------------
+    function isValidBookedSlot(data, slotId) {
+      return data.keys().hasAll([
+        'date', 'time', 'therapist', 'serviceId', 'durationMin',
+        'status', 'bookingId', 'ownerUid', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'date', 'time', 'therapist', 'serviceId', 'durationMin',
+        'status', 'bookingId', 'ownerUid', 'createdAt', 'updatedAt'
+      ])
+      && data.date is string
+      && data.date.size() == 10
+      && data.date.matches('^\\d{4}-\\d{2}-\\d{2}$')
+      && data.time is string
+      && data.time.size() == 5
+      && data.time.matches('^\\d{2}:\\d{2}$')
+      && data.therapist is string
+      && data.therapist in ['vaclav', 'honza']
+      && data.serviceId is string
+      && data.serviceId.size() >= 2
+      && data.serviceId.size() <= 48
+      && data.serviceId.matches('^[a-z0-9\\-]+$')
+      && data.durationMin is int
+      && data.durationMin in [30, 60]
+      && data.status is string
+      && data.status == 'booked'
+      && isValidId(data.bookingId)
+      && isValidId(data.ownerUid)
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp
+      && slotId == (data.date + '_' + data.time.replace(':', '') + '_' + data.therapist);
+    }
+
+    function isValidBooking(data) {
+      return data.keys().hasAll([
+        'slotId', 'ownerUid', 'serviceId', 'serviceName', 'priceCzk',
+        'durationMin', 'therapist', 'therapistName', 'date', 'time',
+        'isOnRequest', 'status', 'clientName', 'clientEmail',
+        'clientPhone', 'note', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'slotId', 'ownerUid', 'serviceId', 'serviceName', 'priceCzk',
+        'durationMin', 'therapist', 'therapistName', 'date', 'time',
+        'isOnRequest', 'status', 'clientName', 'clientEmail',
+        'clientPhone', 'note', 'createdAt', 'updatedAt'
+      ])
+      && isValidId(data.slotId)
+      && data.slotId.size() >= 10
+      && data.slotId.size() <= 64
+      && isValidId(data.ownerUid)
+      && data.serviceId is string
+      && data.serviceId.size() >= 2
+      && data.serviceId.size() <= 48
+      && data.serviceId.matches('^[a-z0-9\\-]+$')
+      && data.serviceName is string
+      && data.serviceName.size() >= 2
+      && data.serviceName.size() <= 120
+      && data.priceCzk is int
+      && data.priceCzk >= 250
+      && data.priceCzk <= 5000
+      && data.durationMin is int
+      && data.durationMin in [30, 60]
+      && data.therapist is string
+      && data.therapist in ['vaclav', 'honza']
+      && data.therapistName is string
+      && data.therapistName.size() >= 2
+      && data.therapistName.size() <= 40
+      && data.date is string
+      && data.date.size() == 10
+      && data.date.matches('^\\d{4}-\\d{2}-\\d{2}$')
+      && data.time is string
+      && data.time.size() == 5
+      && data.time.matches('^\\d{2}:\\d{2}$')
+      && data.isOnRequest is bool
+      && data.status is string
+      && data.status in ['confirmed', 'pending_request', 'completed', 'cancelled']
+      && data.clientName is string
+      && data.clientName.size() >= 2
+      && data.clientName.size() <= 100
+      && data.clientEmail is string
+      && data.clientEmail.size() >= 5
+      && data.clientEmail.size() <= 160
+      && data.clientPhone is string
+      && data.clientPhone.size() >= 6
+      && data.clientPhone.size() <= 25
+      && data.clientPhone.matches('^[+0-9\\s\\-()]{6,25}$')
+      && data.note is string
+      && data.note.size() <= 500
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp
+      && data.slotId == (data.date + '_' + data.time.replace(':', '') + '_' + data.therapist);
+    }
+
+    // ---------------------------------------------------------
+    // Collection: bookedSlots (Public non-PII calendar occupancy)
+    // ---------------------------------------------------------
+    match /bookedSlots/{slotId} {
+      allow get: if isValidId(slotId) && resource.data.status == 'booked';
+      allow list: if resource.data.status == 'booked';
+
+      allow create: if isVerifiedUser()
+        && isValidId(slotId)
+        && isValidBookedSlot(incoming(), slotId)
+        && incoming().ownerUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && existsAfter(/databases/$(database)/documents/bookings/$(incoming().bookingId))
+        && getAfter(/databases/$(database)/documents/bookings/$(incoming().bookingId)).data.ownerUid == request.auth.uid
+        && getAfter(/databases/$(database)/documents/bookings/$(incoming().bookingId)).data.slotId == slotId;
+
+      allow update: if false;
+
+      allow delete: if isVerifiedUser()
+        && isValidId(slotId)
+        && (isOwner(existing().ownerUid) || isAdmin())
+        && getAfter(/databases/$(database)/documents/bookings/$(existing().bookingId)).data.status == 'cancelled';
+    }
+
+    // ---------------------------------------------------------
+    // Collection: bookings (Private PII client appointments)
+    // ---------------------------------------------------------
+    match /bookings/{bookingId} {
+      allow get: if isValidId(bookingId)
+        && isSignedIn()
+        && (isOwner(existing().ownerUid) || isAdmin());
+
+      allow list: if isSignedIn()
+        && (existing().ownerUid == request.auth.uid || isAdmin());
+
+      allow create: if isVerifiedUser()
+        && isValidId(bookingId)
+        && isValidBooking(incoming())
+        && incoming().ownerUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && (
+          (incoming().isOnRequest == false && incoming().status == 'confirmed') ||
+          (incoming().isOnRequest == true && incoming().status == 'pending_request')
+        )
+        && existsAfter(/databases/$(database)/documents/bookedSlots/$(incoming().slotId))
+        && getAfter(/databases/$(database)/documents/bookedSlots/$(incoming().slotId)).data.bookingId == bookingId;
+
+      allow update: if isVerifiedUser()
+        && isValidId(bookingId)
+        && isValidBooking(incoming())
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().slotId == existing().slotId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action 1: Owner cancels an active appointment
+          (
+            isOwner(existing().ownerUid)
+            && existing().status in ['confirmed', 'pending_request']
+            && incoming().status == 'cancelled'
+            && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+            && !existsAfter(/databases/$(database)/documents/bookedSlots/$(existing().slotId))
+          )
+          ||
+          // Action 2: Studio Admin updates booking status (confirm, complete, or cancel)
+          (
+            isAdmin()
+            && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+            && (
+              incoming().status != 'cancelled' ||
+              !existsAfter(/databases/$(database)/documents/bookedSlots/$(existing().slotId))
+            )
+          )
+        );
+
+      allow delete: if false;
+    }
+
+    // ---------------------------------------------------------
+    // Collection: admins (RBAC registry — read own status only)
+    // ---------------------------------------------------------
+    match /admins/{adminUid} {
+      allow get: if isValidId(adminUid) && isSignedIn() && request.auth.uid == adminUid;
+      allow list: if false;
+      allow create, update, delete: if false;
+    }
+  }
+}

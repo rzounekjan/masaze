@@ -1,0 +1,232 @@
+{
+  "entities": {
+    "BookedSlot": {
+      "title": "BookedSlot",
+      "description": "Public non-PII calendar slot lock preventing double bookings for a specific therapist, date, and hour.",
+      "type": "object",
+      "properties": {
+        "date": {
+          "type": "string",
+          "description": "ISO date string YYYY-MM-DD",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "time": {
+          "type": "string",
+          "description": "Start time HH:MM",
+          "minLength": 5,
+          "maxLength": 5,
+          "pattern": "^\\d{2}:\\d{2}$"
+        },
+        "therapist": {
+          "type": "string",
+          "enum": ["vaclav", "honza"],
+          "description": "Therapist identifier"
+        },
+        "serviceId": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 48,
+          "pattern": "^[a-z0-9\\-]+$"
+        },
+        "durationMin": {
+          "type": "number",
+          "description": "Session duration in minutes (30 or 60)"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["booked"],
+          "description": "Active slot lock status"
+        },
+        "bookingId": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerUid": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update"
+        }
+      },
+      "required": [
+        "date",
+        "time",
+        "therapist",
+        "serviceId",
+        "durationMin",
+        "status",
+        "bookingId",
+        "ownerUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Booking": {
+      "title": "Booking",
+      "description": "Private client appointment record with PII restricted to the booking owner and verified studio admins.",
+      "type": "object",
+      "properties": {
+        "slotId": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerUid": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "serviceId": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 48,
+          "pattern": "^[a-z0-9\\-]+$"
+        },
+        "serviceName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "priceCzk": {
+          "type": "number",
+          "description": "Price in CZK"
+        },
+        "durationMin": {
+          "type": "number",
+          "description": "Session duration in minutes"
+        },
+        "therapist": {
+          "type": "string",
+          "enum": ["vaclav", "honza"]
+        },
+        "therapistName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 40
+        },
+        "date": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "time": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 5,
+          "pattern": "^\\d{2}:\\d{2}$"
+        },
+        "isOnRequest": {
+          "type": "boolean",
+          "description": "True when booked on Fri-Sun (Dle domluvy)"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["confirmed", "pending_request", "completed", "cancelled"]
+        },
+        "clientName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "clientEmail": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 160
+        },
+        "clientPhone": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 25,
+          "pattern": "^[+0-9\\s\\-()]{6,25}$"
+        },
+        "note": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "slotId",
+        "ownerUid",
+        "serviceId",
+        "serviceName",
+        "priceCzk",
+        "durationMin",
+        "therapist",
+        "therapistName",
+        "date",
+        "time",
+        "isOnRequest",
+        "status",
+        "clientName",
+        "clientEmail",
+        "clientPhone",
+        "note",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Trusted admin allowlist document checked by Firestore rules.",
+      "type": "object",
+      "properties": {
+        "role": {
+          "type": "string",
+          "enum": ["admin"]
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 160
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["role", "email", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/bookedSlots/{slotId}": {
+      "schema": { "$ref": "#/entities/BookedSlot" },
+      "description": "Public non-PII slot occupancy locks used to display available hours up to 30 days ahead and enforce atomic single-booking exclusivity."
+    },
+    "/bookings/{bookingId}": {
+      "schema": { "$ref": "#/entities/Booking" },
+      "description": "Private client appointment records containing PII, strictly readable and manageable only by the booking owner or verified studio admins."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Read-only admin registry used for RBAC verification."
+    }
+  }
+}

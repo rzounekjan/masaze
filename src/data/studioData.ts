@@ -66,7 +66,7 @@ export const STUDIO_IMAGES = {
   cupping: `${BASE_URL}src/assets/images/service_cupping_therapy_1797348682197.jpg`,
   smSystem: `${BASE_URL}src/assets/images/service_sm_system_1797348684720.jpg`,
   relaxation: `${BASE_URL}src/assets/images/service_relaxation_massage_1797348686116.jpg`,
-  sports: `${BASE_URL}src/assets/images/service_sports_massage_1797348686715.jpg`,
+  sports: `${BASE_URL}src/assets/images/sports_massage_therapy_1797355557719.jpg`,
   sportsArticle: `${BASE_URL}src/assets/images/article_sports_recovery_1797351858198.jpg`,
   manipulation: `${BASE_URL}src/assets/images/method_spinal_manipulation_1797348686115.jpg`,
 } as const;

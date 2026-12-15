@@ -886,7 +886,7 @@ export function BookingSystem({
             <p className="text-xs font-mono text-[#14533C] mb-3">
               Online kalendář · 30 dní dopředu · Okamžité obsazení termínu
             </p>
-            <h2 className="font-editorial text-4xl md:text-5xl font-medium tracking-tight text-[#111A17] mb-3">
+            <h2 className="font-editorial text-3xl sm:text-4xl md:text-5xl font-medium tracking-tight text-[#111A17] mb-3">
               Rezervace masáží a rehabilitací
             </h2>
             <p className="text-sm md:text-base text-[#4A5852] leading-relaxed">
@@ -895,18 +895,18 @@ export function BookingSystem({
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="w-full lg:w-auto flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3">
             <div
               role="tablist"
               aria-label="Režim rezervací"
-              className="inline-flex items-center p-1 bg-[#F2F5F3] border border-[#E1E6E3]"
+              className="flex flex-wrap sm:inline-flex w-full sm:w-auto items-center p-1 bg-[#F2F5F3] border border-[#E1E6E3] gap-1 sm:gap-0"
             >
               <button
                 type="button"
                 role="tab"
                 aria-selected={activeTab === 'new'}
                 onClick={() => setActiveTab('new')}
-                className={`px-4 py-2 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                className={`flex-1 sm:flex-initial text-center px-3 sm:px-4 py-2.5 sm:py-2 text-xs font-medium transition-colors whitespace-nowrap cursor-pointer ${
                   activeTab === 'new'
                     ? 'bg-[#111A17] text-white'
                     : 'text-[#4A5852] hover:text-[#111A17]'
@@ -919,7 +919,7 @@ export function BookingSystem({
                 role="tab"
                 aria-selected={activeTab === 'mine'}
                 onClick={() => setActiveTab('mine')}
-                className={`px-4 py-2 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                className={`flex-1 sm:flex-initial text-center px-3 sm:px-4 py-2.5 sm:py-2 text-xs font-medium transition-colors whitespace-nowrap cursor-pointer ${
                   activeTab === 'mine'
                     ? 'bg-[#111A17] text-white'
                     : 'text-[#4A5852] hover:text-[#111A17]'
@@ -933,7 +933,7 @@ export function BookingSystem({
                   role="tab"
                   aria-selected={activeTab === 'admin'}
                   onClick={() => setActiveTab('admin')}
-                  className={`px-4 py-2 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  className={`flex-1 sm:flex-initial text-center px-3 sm:px-4 py-2.5 sm:py-2 text-xs font-medium transition-colors whitespace-nowrap cursor-pointer ${
                     activeTab === 'admin'
                       ? 'bg-[#14533C] text-white'
                       : 'text-[#14533C] hover:bg-[#EDF4F1]'
@@ -948,7 +948,7 @@ export function BookingSystem({
               <button
                 type="button"
                 onClick={() => void signOutUser()}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-[#4A5852] hover:text-[#111A17] border border-[#E1E6E3] bg-white transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 sm:py-2 text-xs font-medium text-[#4A5852] hover:text-[#111A17] border border-[#E1E6E3] bg-white transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <LogOut className="w-3.5 h-3.5" />
                 Odhlásit ({user.displayName?.split(' ')[0] || 'Účet'})
@@ -982,14 +982,14 @@ export function BookingSystem({
         {activeTab === 'new' && (
           <div className="pt-10">
             {confirmedReceipt ? (
-              <div className="max-w-2xl mx-auto border border-[#14533C]/30 bg-[#F8FAF9] p-8 md:p-12">
+              <div className="max-w-2xl mx-auto border border-[#14533C]/30 bg-[#F8FAF9] p-6 sm:p-8 md:p-12">
                 <div className="inline-flex items-center justify-center w-12 h-12 bg-[#14533C] text-white mb-6">
                   <Check className="w-6 h-6" />
                 </div>
-                <p className="text-xs font-mono text-[#14533C] mb-2">
+                <p className="text-xs font-mono text-[#14533C] mb-2 break-all">
                   Kód rezervace: {confirmedReceipt.id}
                 </p>
-                <h3 className="font-editorial text-3xl md:text-4xl font-medium text-[#111A17] mb-3">
+                <h3 className="font-editorial text-2xl sm:text-3xl md:text-4xl font-medium text-[#111A17] mb-3">
                   {confirmedReceipt.isOnRequest
                     ? 'Požadavek na termín byl přijat'
                     : 'Váš termín je závazně rezervován'}
@@ -1026,13 +1026,13 @@ export function BookingSystem({
                   </div>
                 </dl>
 
-                <div className="mt-8 flex flex-wrap items-center gap-3">
+                <div className="mt-8 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3">
                   <button
                     type="button"
                     onClick={() => downloadIcsFile(confirmedReceipt)}
-                    className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-medium bg-[#14533C] text-white hover:bg-[#0E3D2C] transition-colors cursor-pointer whitespace-nowrap"
+                    className="inline-flex items-center justify-center gap-2 px-5 py-3 sm:py-2.5 text-sm font-medium bg-[#14533C] text-white hover:bg-[#0E3D2C] transition-colors cursor-pointer whitespace-nowrap"
                   >
-                    <Download className="w-4 h-4" />
+                    <Download className="w-4 h-4 shrink-0" />
                     Přidat do kalendáře (.ics)
                   </button>
                   <button
@@ -1041,14 +1041,14 @@ export function BookingSystem({
                       setConfirmedReceipt(null);
                       setActiveTab('mine');
                     }}
-                    className="px-5 py-2.5 text-sm font-medium border border-[#E1E6E3] bg-white text-[#111A17] hover:bg-[#F2F5F3] transition-colors cursor-pointer whitespace-nowrap"
+                    className="px-5 py-3 sm:py-2.5 text-sm font-medium border border-[#E1E6E3] bg-white text-[#111A17] hover:bg-[#F2F5F3] transition-colors cursor-pointer whitespace-nowrap text-center"
                   >
                     Zobrazit moje rezervace
                   </button>
                   <button
                     type="button"
                     onClick={() => setConfirmedReceipt(null)}
-                    className="px-4 py-2.5 text-sm font-medium text-[#4A5852] hover:text-[#111A17] transition-colors cursor-pointer whitespace-nowrap"
+                    className="px-4 py-3 sm:py-2.5 text-sm font-medium text-[#4A5852] hover:text-[#111A17] transition-colors cursor-pointer whitespace-nowrap text-center"
                   >
                     Rezervovat další termín
                   </button>
@@ -1213,9 +1213,9 @@ export function BookingSystem({
                       {monthBlocks.map((month) => (
                         <div
                           key={month.key}
-                          className="border border-[#E1E6E3] bg-[#F8F9F8] p-4 sm:p-5"
+                          className="border border-[#E1E6E3] bg-[#F8F9F8] p-3 sm:p-5"
                         >
-                          <div className="flex items-center justify-between mb-4">
+                          <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
                             <h4 className="text-sm font-semibold text-[#111A17]">
                               {month.label}
                             </h4>
@@ -1224,18 +1224,18 @@ export function BookingSystem({
                             </span>
                           </div>
 
-                          <div className="grid grid-cols-7 gap-1.5 mb-2">
+                          <div className="grid grid-cols-7 gap-1 sm:gap-1.5 mb-1.5 sm:mb-2">
                             {WEEKDAY_HEADER_MON_FIRST.map((dayName) => (
                               <div
                                 key={dayName}
-                                className="text-center text-[11px] font-mono text-[#4A5852] py-1"
+                                className="text-center text-[10px] sm:text-[11px] font-mono text-[#4A5852] py-1"
                               >
                                 {dayName}
                               </div>
                             ))}
                           </div>
 
-                          <div className="grid grid-cols-7 gap-1.5">
+                          <div className="grid grid-cols-7 gap-1 sm:gap-1.5">
                             {Array.from({ length: month.leadingBlanks }).map((_, idx) => (
                               <div key={`blank-${idx}`} aria-hidden="true" />
                             ))}
@@ -1249,11 +1249,18 @@ export function BookingSystem({
                                   key={day.iso}
                                   type="button"
                                   disabled={isFull}
+                                  aria-label={`${formatCzechDate(day.iso)}${day.isToday ? ' (dnes)' : ''}: ${
+                                    isFull
+                                      ? 'obsazeno'
+                                      : day.isOnRequest
+                                        ? 'dle domluvy'
+                                        : `${freeCount} volných hodin`
+                                  }`}
                                   onClick={() => {
                                     setSelectedDate(day.iso);
                                     setSelectedTime(null);
                                   }}
-                                  className={`relative min-h-[54px] sm:min-h-[60px] p-1.5 border text-left flex flex-col justify-between transition-colors ${
+                                  className={`relative min-h-[48px] sm:min-h-[60px] p-1 sm:p-1.5 border text-center sm:text-left flex flex-col items-center sm:items-stretch justify-between transition-colors ${
                                     isFull
                                       ? 'border-[#E1E6E3]/60 bg-[#F2F4F3] text-[#9AA6A0] cursor-not-allowed'
                                       : isSelected
@@ -1263,13 +1270,21 @@ export function BookingSystem({
                                           : 'border-[#E1E6E3] bg-white text-[#111A17] hover:border-[#14533C] cursor-pointer'
                                   }`}
                                 >
-                                  <div className="flex items-center justify-between w-full">
-                                    <span className="font-mono tabular-nums text-xs sm:text-sm font-medium">
+                                  <div className="flex items-center justify-center sm:justify-between w-full">
+                                    <span
+                                      className={`font-mono tabular-nums text-xs sm:text-sm font-medium ${
+                                        day.isToday
+                                          ? isSelected
+                                            ? 'underline decoration-white/80 decoration-2 underline-offset-2 sm:no-underline'
+                                            : 'underline decoration-[#14533C] decoration-2 underline-offset-2 sm:no-underline'
+                                          : ''
+                                      }`}
+                                    >
                                       {day.dayNum}
                                     </span>
                                     {day.isToday && (
                                       <span
-                                        className={`text-[9px] font-mono ${
+                                        className={`hidden sm:inline text-[9px] font-mono ${
                                           isSelected ? 'text-white/80' : 'text-[#14533C]'
                                         }`}
                                       >
@@ -1278,7 +1293,7 @@ export function BookingSystem({
                                     )}
                                   </div>
                                   <span
-                                    className={`text-[10px] font-mono tabular-nums truncate ${
+                                    className={`text-[9px] sm:text-[10px] font-mono tabular-nums leading-none max-w-full truncate ${
                                       isFull
                                         ? 'text-[#9AA6A0]'
                                         : isSelected
@@ -1288,11 +1303,20 @@ export function BookingSystem({
                                             : 'text-[#4A5852]'
                                     }`}
                                   >
-                                    {isFull
-                                      ? 'Plno'
-                                      : day.isOnRequest
-                                        ? 'Domluva'
-                                        : `${freeCount} vol.`}
+                                    <span className="sm:hidden">
+                                      {isFull
+                                        ? 'Plno'
+                                        : day.isOnRequest
+                                          ? 'Doml.'
+                                          : `${freeCount}×`}
+                                    </span>
+                                    <span className="hidden sm:inline">
+                                      {isFull
+                                        ? 'Plno'
+                                        : day.isOnRequest
+                                          ? 'Domluva'
+                                          : `${freeCount} vol.`}
+                                    </span>
                                   </span>
                                 </button>
                               );
@@ -1303,10 +1327,10 @@ export function BookingSystem({
                     </div>
 
                     {/* Hourly time slots for selected date */}
-                    <div className="mt-6 p-5 sm:p-6 border border-[#E1E6E3] bg-white">
+                    <div className="mt-6 p-4 sm:p-6 border border-[#E1E6E3] bg-white">
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
                         <div className="flex items-center gap-2">
-                          <Clock className="w-4 h-4 text-[#14533C]" />
+                          <Clock className="w-4 h-4 text-[#14533C] shrink-0" />
                           <h4 className="text-sm font-semibold text-[#111A17]">
                             Dostupné hodiny pro {formatCzechDate(selectedDate)}
                           </h4>
@@ -1319,7 +1343,7 @@ export function BookingSystem({
                       </div>
 
                       {slotsLoading ? (
-                        <div className="grid grid-cols-3 sm:grid-cols-5 gap-2.5">
+                        <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-2 sm:gap-2.5">
                           {REGULAR_HOURS.map((h) => (
                             <div
                               key={h}
@@ -1328,7 +1352,7 @@ export function BookingSystem({
                           ))}
                         </div>
                       ) : (
-                        <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+                        <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-2 sm:gap-2.5">
                           {availableHoursForDay.map((slot) => {
                             const active = selectedTime === slot.time;
                             return (
@@ -1370,7 +1394,7 @@ export function BookingSystem({
 
                 {/* RIGHT COLUMN: Sticky Booking Summary & Checkout Form */}
                 <div className="lg:col-span-4 lg:sticky lg:top-24">
-                  <div className="border border-[#111A17]/15 bg-[#F8F9F8] p-6 sm:p-7">
+                  <div className="border border-[#111A17]/15 bg-[#F8F9F8] p-5 sm:p-7">
                     <span className="font-mono text-xs text-[#14533C]">
                       04. Souhrn a potvrzení
                     </span>
@@ -1380,32 +1404,32 @@ export function BookingSystem({
 
                     <dl className="space-y-3 pb-5 border-b border-[#E1E6E3] text-sm">
                       <div className="flex justify-between gap-4">
-                        <dt className="text-[#4A5852]">Služba</dt>
-                        <dd className="font-medium text-[#111A17] text-right">
+                        <dt className="text-[#4A5852] shrink-0">Služba</dt>
+                        <dd className="font-medium text-[#111A17] text-right min-w-0">
                           {selectedService.shortName}
                         </dd>
                       </div>
                       <div className="flex justify-between gap-4">
-                        <dt className="text-[#4A5852]">Terapeut</dt>
-                        <dd className="font-medium text-[#111A17]">
+                        <dt className="text-[#4A5852] shrink-0">Terapeut</dt>
+                        <dd className="font-medium text-[#111A17] text-right min-w-0">
                           {selectedTherapistProfile.name}
                         </dd>
                       </div>
                       <div className="flex justify-between gap-4">
-                        <dt className="text-[#4A5852]">Datum</dt>
-                        <dd className="font-mono tabular-nums text-[#111A17]">
+                        <dt className="text-[#4A5852] shrink-0">Datum</dt>
+                        <dd className="font-mono tabular-nums text-[#111A17] text-right">
                           {formatCzechDate(selectedDate)}
                         </dd>
                       </div>
                       <div className="flex justify-between gap-4">
-                        <dt className="text-[#4A5852]">Hodina</dt>
-                        <dd className="font-mono tabular-nums font-medium text-[#111A17]">
+                        <dt className="text-[#4A5852] shrink-0">Hodina</dt>
+                        <dd className="font-mono tabular-nums font-medium text-[#111A17] text-right">
                           {selectedTime ? `${selectedTime} (${selectedService.durationMin} min)` : 'Vyberte v kalendáři'}
                         </dd>
                       </div>
                       <div className="flex justify-between gap-4 pt-3 border-t border-[#E1E6E3]">
-                        <dt className="font-medium text-[#111A17]">Cena na místě</dt>
-                        <dd className="font-mono tabular-nums text-lg font-semibold text-[#14533C]">
+                        <dt className="font-medium text-[#111A17] shrink-0">Cena na místě</dt>
+                        <dd className="font-mono tabular-nums text-lg font-semibold text-[#14533C] text-right">
                           {selectedService.priceLabel}
                         </dd>
                       </div>
@@ -1449,7 +1473,7 @@ export function BookingSystem({
                             value={clientName}
                             onChange={(e) => setClientName(e.target.value)}
                             placeholder="Např. Jan Novák"
-                            className="w-full px-3.5 py-2.5 text-sm bg-white border border-[#D4DCD7] focus:border-[#14533C] focus:outline-none"
+                            className="w-full px-3.5 py-2.5 text-base sm:text-sm bg-white border border-[#D4DCD7] focus:border-[#14533C] focus:outline-none"
                           />
                         </div>
 
@@ -1469,7 +1493,7 @@ export function BookingSystem({
                             value={clientPhone}
                             onChange={(e) => setClientPhone(e.target.value)}
                             placeholder="+420 777 123 456"
-                            className="w-full px-3.5 py-2.5 text-sm font-mono bg-white border border-[#D4DCD7] focus:border-[#14533C] focus:outline-none"
+                            className="w-full px-3.5 py-2.5 text-base sm:text-sm font-mono bg-white border border-[#D4DCD7] focus:border-[#14533C] focus:outline-none"
                           />
                         </div>
 
@@ -1489,7 +1513,7 @@ export function BookingSystem({
                             value={clientEmail}
                             onChange={(e) => setClientEmail(e.target.value)}
                             placeholder="vas@email.cz"
-                            className="w-full px-3.5 py-2.5 text-sm bg-white border border-[#D4DCD7] focus:border-[#14533C] focus:outline-none"
+                            className="w-full px-3.5 py-2.5 text-base sm:text-sm bg-white border border-[#D4DCD7] focus:border-[#14533C] focus:outline-none"
                           />
                         </div>
 
@@ -1507,7 +1531,7 @@ export function BookingSystem({
                             value={note}
                             onChange={(e) => setNote(e.target.value)}
                             placeholder="Např. bolest beder, ztuhlá šíje…"
-                            className="w-full px-3.5 py-2 text-sm bg-white border border-[#D4DCD7] focus:border-[#14533C] focus:outline-none resize-none"
+                            className="w-full px-3.5 py-2 text-base sm:text-sm bg-white border border-[#D4DCD7] focus:border-[#14533C] focus:outline-none resize-none"
                           />
                         </div>
 
@@ -1672,85 +1696,157 @@ export function BookingSystem({
                 V kalendáři od dnešního dne zatím nejsou žádné rezervace.
               </div>
             ) : (
-              <div className="overflow-x-auto border border-[#E1E6E3]">
-                <table className="w-full text-left border-collapse text-sm">
-                  <thead>
-                    <tr className="bg-[#F2F5F3] border-b border-[#E1E6E3] text-xs font-mono text-[#4A5852]">
-                      <th className="py-3.5 px-4 font-medium">Datum & čas</th>
-                      <th className="py-3.5 px-4 font-medium">Terapeut</th>
-                      <th className="py-3.5 px-4 font-medium">Služba</th>
-                      <th className="py-3.5 px-4 font-medium">Klient & kontakt</th>
-                      <th className="py-3.5 px-4 font-medium">Stav</th>
-                      <th className="py-3.5 px-4 font-medium text-right">Akce</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[#E1E6E3] bg-white">
-                    {adminBookings.map((b) => {
-                      const st = STATUS_LABELS[b.status];
-                      return (
-                        <tr key={b.id} className="hover:bg-[#F8F9F8]">
-                          <td className="py-4 px-4 font-mono tabular-nums whitespace-nowrap">
-                            <div className="font-medium text-[#111A17]">{formatCzechDate(b.date)}</div>
-                            <div className="text-xs text-[#4A5852]">{b.time} ({b.durationMin} min)</div>
-                          </td>
-                          <td className="py-4 px-4 whitespace-nowrap font-medium text-[#111A17]">
-                            {b.therapistName}
-                          </td>
-                          <td className="py-4 px-4">
-                            <div className="font-medium text-[#111A17]">{b.serviceName}</div>
-                            <div className="text-xs font-mono tabular-nums text-[#4A5852]">
-                              {b.priceCzk.toLocaleString('cs-CZ')} Kč
-                            </div>
-                          </td>
-                          <td className="py-4 px-4">
-                            <div className="font-medium text-[#111A17]">{b.clientName}</div>
-                            <div className="text-xs font-mono text-[#4A5852]">{b.clientPhone}</div>
-                            <div className="text-xs text-[#4A5852]">{b.clientEmail}</div>
-                            {b.note && (
-                              <div className="text-xs italic text-[#4A5852] mt-1">„{b.note}“</div>
-                            )}
-                          </td>
-                          <td className="py-4 px-4 whitespace-nowrap text-xs">
-                            <span className={st.style}>{st.label}</span>
-                          </td>
-                          <td className="py-4 px-4 text-right whitespace-nowrap space-x-2">
-                            {b.status === 'pending_request' && (
-                              <button
-                                type="button"
-                                disabled={actionBusyId === b.id}
-                                onClick={() => void handleAdminStatusChange(b, 'confirmed')}
-                                className="px-3 py-1.5 text-xs font-medium bg-[#14533C] text-white hover:bg-[#0E3D2C] cursor-pointer"
-                              >
-                                Potvrdit
-                              </button>
-                            )}
-                            {b.status === 'confirmed' && (
-                              <button
-                                type="button"
-                                disabled={actionBusyId === b.id}
-                                onClick={() => void handleAdminStatusChange(b, 'completed')}
-                                className="px-3 py-1.5 text-xs font-medium border border-[#E1E6E3] text-[#111A17] hover:bg-[#F2F5F3] cursor-pointer"
-                              >
-                                Dokončeno
-                              </button>
-                            )}
-                            {(b.status === 'confirmed' || b.status === 'pending_request') && (
-                              <button
-                                type="button"
-                                disabled={actionBusyId === b.id}
-                                onClick={() => void handleCancelBooking(b)}
-                                className="px-3 py-1.5 text-xs font-medium text-[#9B2C2C] hover:underline cursor-pointer"
-                              >
-                                Zrušit
-                              </button>
-                            )}
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
+              <>
+                {/* Mobile Card Layout for Admin Bookings */}
+                <div className="md:hidden space-y-3">
+                  {adminBookings.map((b) => {
+                    const st = STATUS_LABELS[b.status];
+                    return (
+                      <div
+                        key={b.id}
+                        className="p-4 border border-[#E1E6E3] bg-white space-y-3"
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                          <span className="font-mono tabular-nums font-medium text-[#111A17]">
+                            {formatCzechDate(b.date)} · {b.time} ({b.durationMin} min)
+                          </span>
+                          <span className={st.style}>{st.label}</span>
+                        </div>
+
+                        <div>
+                          <p className="font-medium text-sm text-[#111A17]">{b.serviceName}</p>
+                          <p className="text-xs font-mono tabular-nums text-[#4A5852] mt-0.5">
+                            Terapeut: {b.therapistName} · {b.priceCzk.toLocaleString('cs-CZ')} Kč
+                          </p>
+                        </div>
+
+                        <div className="pt-2.5 border-t border-[#E1E6E3] text-xs space-y-0.5">
+                          <p className="font-medium text-[#111A17]">{b.clientName}</p>
+                          <p className="font-mono text-[#4A5852]">{b.clientPhone}</p>
+                          <p className="text-[#4A5852] break-all">{b.clientEmail}</p>
+                          {b.note && (
+                            <p className="italic text-[#4A5852] pt-1">„{b.note}“</p>
+                          )}
+                        </div>
+
+                        <div className="pt-2.5 border-t border-[#E1E6E3] flex flex-wrap items-center gap-2">
+                          {b.status === 'pending_request' && (
+                            <button
+                              type="button"
+                              disabled={actionBusyId === b.id}
+                              onClick={() => void handleAdminStatusChange(b, 'confirmed')}
+                              className="px-3.5 py-2 text-xs font-medium bg-[#14533C] text-white hover:bg-[#0E3D2C] cursor-pointer"
+                            >
+                              Potvrdit
+                            </button>
+                          )}
+                          {b.status === 'confirmed' && (
+                            <button
+                              type="button"
+                              disabled={actionBusyId === b.id}
+                              onClick={() => void handleAdminStatusChange(b, 'completed')}
+                              className="px-3.5 py-2 text-xs font-medium border border-[#E1E6E3] text-[#111A17] hover:bg-[#F2F5F3] cursor-pointer"
+                            >
+                              Dokončeno
+                            </button>
+                          )}
+                          {(b.status === 'confirmed' || b.status === 'pending_request') && (
+                            <button
+                              type="button"
+                              disabled={actionBusyId === b.id}
+                              onClick={() => void handleCancelBooking(b)}
+                              className="px-3.5 py-2 text-xs font-medium border border-[#E5C6C6] text-[#9B2C2C] hover:bg-[#FEF2F2] cursor-pointer"
+                            >
+                              Zrušit
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {/* Desktop Table Layout for Admin Bookings */}
+                <div className="hidden md:block overflow-x-auto border border-[#E1E6E3]">
+                  <table className="w-full text-left border-collapse text-sm">
+                    <thead>
+                      <tr className="bg-[#F2F5F3] border-b border-[#E1E6E3] text-xs font-mono text-[#4A5852]">
+                        <th className="py-3.5 px-4 font-medium">Datum & čas</th>
+                        <th className="py-3.5 px-4 font-medium">Terapeut</th>
+                        <th className="py-3.5 px-4 font-medium">Služba</th>
+                        <th className="py-3.5 px-4 font-medium">Klient & kontakt</th>
+                        <th className="py-3.5 px-4 font-medium">Stav</th>
+                        <th className="py-3.5 px-4 font-medium text-right">Akce</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[#E1E6E3] bg-white">
+                      {adminBookings.map((b) => {
+                        const st = STATUS_LABELS[b.status];
+                        return (
+                          <tr key={b.id} className="hover:bg-[#F8F9F8]">
+                            <td className="py-4 px-4 font-mono tabular-nums whitespace-nowrap">
+                              <div className="font-medium text-[#111A17]">{formatCzechDate(b.date)}</div>
+                              <div className="text-xs text-[#4A5852]">{b.time} ({b.durationMin} min)</div>
+                            </td>
+                            <td className="py-4 px-4 whitespace-nowrap font-medium text-[#111A17]">
+                              {b.therapistName}
+                            </td>
+                            <td className="py-4 px-4">
+                              <div className="font-medium text-[#111A17]">{b.serviceName}</div>
+                              <div className="text-xs font-mono tabular-nums text-[#4A5852]">
+                                {b.priceCzk.toLocaleString('cs-CZ')} Kč
+                              </div>
+                            </td>
+                            <td className="py-4 px-4">
+                              <div className="font-medium text-[#111A17]">{b.clientName}</div>
+                              <div className="text-xs font-mono text-[#4A5852]">{b.clientPhone}</div>
+                              <div className="text-xs text-[#4A5852]">{b.clientEmail}</div>
+                              {b.note && (
+                                <div className="text-xs italic text-[#4A5852] mt-1">„{b.note}“</div>
+                              )}
+                            </td>
+                            <td className="py-4 px-4 whitespace-nowrap text-xs">
+                              <span className={st.style}>{st.label}</span>
+                            </td>
+                            <td className="py-4 px-4 text-right whitespace-nowrap space-x-2">
+                              {b.status === 'pending_request' && (
+                                <button
+                                  type="button"
+                                  disabled={actionBusyId === b.id}
+                                  onClick={() => void handleAdminStatusChange(b, 'confirmed')}
+                                  className="px-3 py-1.5 text-xs font-medium bg-[#14533C] text-white hover:bg-[#0E3D2C] cursor-pointer"
+                                >
+                                  Potvrdit
+                                </button>
+                              )}
+                              {b.status === 'confirmed' && (
+                                <button
+                                  type="button"
+                                  disabled={actionBusyId === b.id}
+                                  onClick={() => void handleAdminStatusChange(b, 'completed')}
+                                  className="px-3 py-1.5 text-xs font-medium border border-[#E1E6E3] text-[#111A17] hover:bg-[#F2F5F3] cursor-pointer"
+                                >
+                                  Dokončeno
+                                </button>
+                              )}
+                              {(b.status === 'confirmed' || b.status === 'pending_request') && (
+                                <button
+                                  type="button"
+                                  disabled={actionBusyId === b.id}
+                                  onClick={() => void handleCancelBooking(b)}
+                                  className="px-3 py-1.5 text-xs font-medium text-[#9B2C2C] hover:underline cursor-pointer"
+                                >
+                                  Zrušit
+                                </button>
+                              )}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              </>
             )}
           </div>
         )}

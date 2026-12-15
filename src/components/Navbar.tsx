@@ -24,12 +24,12 @@ export function Navbar({ onNavigateSection, onStartBooking }: NavbarProps) {
 
   return (
     <header className="sticky top-0 z-40 bg-[#F8F9F8]/95 backdrop-blur-md border-b border-[#E1E6E3]">
-      <div className="max-w-[1200px] mx-auto px-5 md:px-8 h-16 md:h-[72px] flex items-center justify-between gap-8">
+      <div className="max-w-[1200px] mx-auto px-4 sm:px-5 md:px-8 h-16 md:h-[72px] flex items-center justify-between gap-4 md:gap-8">
         {/* Zone 1: Single text element wordmark */}
         <button
           type="button"
           onClick={() => handleLinkClick('domu')}
-          className="font-editorial text-2xl md:text-[26px] font-semibold tracking-tight text-[#111A17] whitespace-nowrap shrink-0 cursor-pointer text-left"
+          className="font-editorial text-xl sm:text-2xl md:text-[26px] font-semibold tracking-tight text-[#111A17] whitespace-nowrap shrink-0 cursor-pointer text-left"
         >
           Masáže na Ládví
         </button>
@@ -77,14 +77,14 @@ export function Navbar({ onNavigateSection, onStartBooking }: NavbarProps) {
       </div>
 
       {mobileOpen && (
-        <div className="md:hidden border-t border-[#E1E6E3] bg-[#F8F9F8] px-5 py-5">
+        <div className="md:hidden border-t border-[#E1E6E3] bg-[#F8F9F8] px-4 sm:px-5 py-4">
           <nav className="flex flex-col gap-1" aria-label="Mobilní navigace">
             {NAV_LINKS.map((link) => (
               <button
                 key={link.id}
                 type="button"
                 onClick={() => handleLinkClick(link.id)}
-                className="w-full text-left py-3 px-2 text-base font-medium text-[#111A17] border-b border-[#E1E6E3]/70 cursor-pointer"
+                className="w-full min-h-[44px] flex items-center text-left py-2.5 px-2 text-base font-medium text-[#111A17] border-b border-[#E1E6E3]/70 cursor-pointer"
               >
                 {link.label}
               </button>
@@ -95,7 +95,7 @@ export function Navbar({ onNavigateSection, onStartBooking }: NavbarProps) {
                 setMobileOpen(false);
                 onStartBooking();
               }}
-              className="mt-4 w-full py-3 px-5 text-sm font-medium text-white bg-[#14533C] hover:bg-[#0E3D2C] transition-colors cursor-pointer"
+              className="mt-4 w-full min-h-[44px] py-3 px-5 text-sm font-medium text-white bg-[#14533C] hover:bg-[#0E3D2C] transition-colors cursor-pointer"
             >
               Rezervovat termín online
             </button>

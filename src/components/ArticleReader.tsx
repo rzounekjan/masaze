@@ -72,16 +72,16 @@ export function ArticleReader({
           <span>{article.author}</span>
         </div>
 
-        <h1 className="font-editorial text-4xl sm:text-5xl md:text-[56px] font-medium leading-[1.08] tracking-tight text-[#111A17] mb-8">
+        <h1 className="font-editorial text-[32px] sm:text-5xl md:text-[56px] font-medium leading-[1.08] tracking-tight text-[#111A17] mb-6 sm:mb-8">
           {article.title}
         </h1>
 
-        <p className="text-lg md:text-xl text-[#4A5852] leading-relaxed mb-10 max-w-3xl">
+        <p className="text-base sm:text-lg md:text-xl text-[#4A5852] leading-relaxed mb-8 sm:mb-10 max-w-3xl">
           {article.excerpt}
         </p>
 
         {/* Editorial visual header */}
-        <div className="mb-12 border border-[#E1E6E3] bg-white overflow-hidden">
+        <div className="mb-10 sm:mb-12 border border-[#E1E6E3] bg-white overflow-hidden">
           {article.image ? (
             <SafeImage
               src={article.image}
@@ -91,13 +91,13 @@ export function ArticleReader({
               fallbackSubtitle={article.category}
             />
           ) : (
-            <div className="aspect-[16/9] bg-gradient-to-br from-[#111A17] via-[#162822] to-[#14533C] p-10 md:p-16 flex flex-col justify-between text-white">
-              <div className="flex items-center justify-between text-xs font-mono text-white/70">
+            <div className="min-h-[240px] sm:aspect-[16/9] bg-gradient-to-br from-[#111A17] via-[#162822] to-[#14533C] p-6 sm:p-10 md:p-16 flex flex-col justify-between gap-6 text-white">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-white/70">
                 <span>Masáže na Ládví · Odborný magazín</span>
                 <span>{article.category}</span>
               </div>
               <div className="max-w-2xl">
-                <p className="font-editorial text-3xl md:text-5xl italic leading-tight text-white/95">
+                <p className="font-editorial text-2xl sm:text-3xl md:text-5xl italic leading-tight text-white/95">
                   „{article.pullQuote}“
                 </p>
               </div>
@@ -127,12 +127,12 @@ export function ArticleReader({
         </div>
 
         {/* Direct Therapy Conversion Block */}
-        <div className="mt-16 bg-[#111A17] text-white p-8 md:p-12 flex flex-col md:flex-row md:items-center justify-between gap-8">
+        <div className="mt-14 sm:mt-16 bg-[#111A17] text-white p-6 sm:p-8 md:p-12 flex flex-col md:flex-row md:items-center justify-between gap-6 md:gap-8">
           <div className="max-w-xl">
             <p className="text-xs font-mono text-[#9EC3B4] mb-2">
               Individuální péče · Praha 8 — OD Ládví
             </p>
-            <h2 className="font-editorial text-3xl md:text-4xl font-medium text-white mb-3">
+            <h2 className="font-editorial text-2xl sm:text-3xl md:text-4xl font-medium text-white mb-3">
               Vyzkoušejte účinky terapie na vlastní kůži
             </h2>
             <p className="text-sm md:text-base text-white/75 leading-relaxed">
@@ -140,14 +140,14 @@ export function ArticleReader({
               nebo nám zavolejte pro nezávaznou konzultaci.
             </p>
           </div>
-          <div className="shrink-0">
+          <div className="w-full md:w-auto md:shrink-0">
             <button
               type="button"
               onClick={() => onBookService(article.relatedServiceId)}
-              className="inline-flex items-center gap-2.5 px-6 py-3.5 text-sm font-medium bg-white text-[#111A17] hover:bg-[#EDF4F1] transition-colors whitespace-nowrap cursor-pointer"
+              className="w-full md:w-auto inline-flex items-center justify-center gap-2.5 px-5 sm:px-6 py-3.5 text-sm font-medium bg-white text-[#111A17] hover:bg-[#EDF4F1] transition-colors text-center whitespace-normal sm:whitespace-nowrap cursor-pointer"
             >
-              <Calendar className="w-4 h-4 text-[#14533C]" />
-              {article.relatedServiceLabel}
+              <Calendar className="w-4 h-4 text-[#14533C] shrink-0" />
+              <span>{article.relatedServiceLabel}</span>
             </button>
           </div>
         </div>

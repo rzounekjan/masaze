@@ -171,7 +171,7 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-screen bg-[#F8F9F8] text-[#111A17] flex flex-col">
+      <div className="min-h-screen bg-[#F8F9F8] text-[#111A17] flex flex-col overflow-x-clip">
         <Navbar
           onNavigateSection={handleNavigateSection}
           onStartBooking={() => handleNavigateSection('rezervace')}
@@ -206,42 +206,42 @@ export default function App() {
                         Praha 8 · OD Ládví · 16 let zkušeností
                       </p>
 
-                      <h1 className="font-editorial text-[40px] sm:text-[50px] lg:text-[56px] font-medium leading-[1.05] tracking-tight text-[#111A17] mb-6">
+                      <h1 className="font-editorial text-[34px] sm:text-[48px] lg:text-[56px] font-medium leading-[1.06] tracking-tight text-[#111A17] mb-6">
                         Uvolňující cviky a kosterní manipulace, je základem bezbolestného života
                       </h1>
 
-                      <p className="text-[15px] md:text-[17px] leading-[1.7] text-[#4A5852] max-w-xl mb-9">
+                      <p className="text-[15px] md:text-[17px] leading-[1.7] text-[#4A5852] max-w-xl mb-8 sm:mb-9">
                         16 let zkušeností. Objevte naše masérské techniky, které Vám uleví od
                         bolesti. Od sportovních masáží po hluboké uvolnění a komplexní terapii
                         pohybového aparátu. Vykřupávání, baňkování, prvky chiropraxe a fyzio
                         manipulace.
                       </p>
 
-                      <div className="flex flex-wrap items-center gap-4">
+                      <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 sm:gap-4">
                         <button
                           type="button"
                           onClick={() => handleNavigateSection('rezervace')}
-                          className="inline-flex items-center gap-2.5 px-7 py-3.5 text-sm font-medium bg-[#14533C] text-white hover:bg-[#0E3D2C] transition-colors whitespace-nowrap cursor-pointer"
+                          className="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 text-sm font-medium bg-[#14533C] text-white hover:bg-[#0E3D2C] transition-colors whitespace-nowrap cursor-pointer"
                         >
                           Objednejte se hned
-                          <ArrowRight className="w-4 h-4" />
+                          <ArrowRight className="w-4 h-4 shrink-0" />
                         </button>
 
                         <button
                           type="button"
                           onClick={() => handleNavigateSection('sluzby')}
-                          className="inline-flex items-center gap-2 px-5 py-3.5 text-sm font-medium text-[#111A17] border border-[#D4DCD7] bg-white hover:border-[#111A17] transition-colors whitespace-nowrap cursor-pointer"
+                          className="inline-flex items-center justify-center gap-2 px-5 py-3.5 text-sm font-medium text-[#111A17] border border-[#D4DCD7] bg-white hover:border-[#111A17] transition-colors whitespace-nowrap cursor-pointer"
                         >
                           Prohlédnout techniky
                         </button>
                       </div>
                     </div>
 
-                    <div className="mt-10 pt-6 border-t border-[#E1E6E3] flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-[#4A5852]">
+                    <div className="mt-8 sm:mt-10 pt-6 border-t border-[#E1E6E3] flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-[#4A5852]">
                       <span>Václav: +420 727 977 073</span>
-                      <span aria-hidden="true">·</span>
+                      <span aria-hidden="true" className="hidden sm:inline">·</span>
                       <span>Honza: +420 728 767 072</span>
-                      <span aria-hidden="true">·</span>
+                      <span aria-hidden="true" className="hidden sm:inline">·</span>
                       <span>Střelničná 1660/31</span>
                     </div>
                   </motion.div>
@@ -251,7 +251,7 @@ export default function App() {
                     initial={{ opacity: 0, scale: 0.985 }}
                     animate={{ opacity: 1, scale: 1 }}
                     transition={{ duration: 0.65, ease: EASE_OUT_EXPO }}
-                    className="lg:col-span-6 relative overflow-hidden border border-[#E1E6E3] bg-white min-h-[300px] lg:min-h-[500px]"
+                    className="lg:col-span-6 relative overflow-hidden border border-[#E1E6E3] bg-white aspect-[4/3] sm:aspect-[16/10] lg:aspect-auto lg:min-h-[500px]"
                   >
                     <SafeImage
                       src={STUDIO_IMAGES.hero}
@@ -264,36 +264,36 @@ export default function App() {
                 </div>
 
                 {/* Full-width 4-Column Architectural Proof Strip */}
-                <div className="mt-10 md:mt-14 grid grid-cols-2 lg:grid-cols-4 border border-[#E1E6E3] bg-white divide-y lg:divide-y-0 lg:divide-x divide-[#E1E6E3]">
-                  <div className="p-5 md:p-6">
-                    <p className="font-mono tabular-nums text-2xl md:text-3xl font-medium text-[#111A17]">
+                <div className="mt-10 md:mt-14 grid grid-cols-2 lg:grid-cols-4 gap-px bg-[#E1E6E3] border border-[#E1E6E3]">
+                  <div className="bg-white p-4 sm:p-5 md:p-6">
+                    <p className="font-mono tabular-nums text-xl sm:text-2xl md:text-3xl font-medium text-[#111A17]">
                       16+ let
                     </p>
-                    <p className="text-xs text-[#4A5852] mt-1.5">
+                    <p className="text-xs text-[#4A5852] mt-1.5 leading-relaxed">
                       Odborné masérské a rehabilitační praxe v Praze
                     </p>
                   </div>
-                  <div className="p-5 md:p-6">
-                    <p className="font-mono tabular-nums text-2xl md:text-3xl font-medium text-[#111A17]">
+                  <div className="bg-white p-4 sm:p-5 md:p-6">
+                    <p className="font-mono tabular-nums text-xl sm:text-2xl md:text-3xl font-medium text-[#111A17]">
                       8 terapií
                     </p>
-                    <p className="text-xs text-[#4A5852] mt-1.5">
+                    <p className="text-xs text-[#4A5852] mt-1.5 leading-relaxed">
                       Masáže, SM systém, baňkování, chiropraxe a vykřupávání
                     </p>
                   </div>
-                  <div className="p-5 md:p-6">
-                    <p className="font-mono tabular-nums text-2xl md:text-3xl font-medium text-[#111A17]">
+                  <div className="bg-white p-4 sm:p-5 md:p-6">
+                    <p className="font-mono tabular-nums text-xl sm:text-2xl md:text-3xl font-medium text-[#111A17]">
                       30 dní
                     </p>
-                    <p className="text-xs text-[#4A5852] mt-1.5">
+                    <p className="text-xs text-[#4A5852] mt-1.5 leading-relaxed">
                       Online rezervace konkrétních hodin měsíc dopředu
                     </p>
                   </div>
-                  <div className="p-5 md:p-6">
-                    <p className="font-mono tabular-nums text-2xl md:text-3xl font-medium text-[#111A17]">
+                  <div className="bg-white p-4 sm:p-5 md:p-6">
+                    <p className="font-mono tabular-nums text-xl sm:text-2xl md:text-3xl font-medium text-[#111A17]">
                       Metro C
                     </p>
-                    <p className="text-xs text-[#4A5852] mt-1.5">
+                    <p className="text-xs text-[#4A5852] mt-1.5 leading-relaxed">
                       Obchodní dům Ládví — pár kroků od výstupu z metra
                     </p>
                   </div>
@@ -311,7 +311,7 @@ export default function App() {
                     <p className="text-xs font-mono text-[#14533C] mb-3">
                       Naše masérské techniky
                     </p>
-                    <h2 className="font-editorial text-4xl md:text-5xl font-medium tracking-tight text-[#111A17]">
+                    <h2 className="font-editorial text-3xl sm:text-4xl md:text-5xl font-medium tracking-tight text-[#111A17]">
                       Naše masérské techniky pro vaše zdraví
                     </h2>
                   </div>
@@ -347,7 +347,7 @@ export default function App() {
 
                       <div className="p-6 md:p-8 flex-1 flex flex-col justify-between">
                         <div>
-                          <div className="flex items-center justify-between gap-4 text-xs font-mono text-[#4A5852] mb-3">
+                          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-xs font-mono text-[#4A5852] mb-3">
                             <span>{tech.index}</span>
                             <span>{tech.subtitle}</span>
                           </div>
@@ -446,10 +446,10 @@ export default function App() {
                             activeGuidance.recommendedTherapist
                           )
                         }
-                        className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-medium bg-[#111A17] text-white hover:bg-[#14533C] transition-colors whitespace-nowrap cursor-pointer"
+                        className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-medium bg-[#111A17] text-white hover:bg-[#14533C] transition-colors text-center whitespace-normal sm:whitespace-nowrap cursor-pointer"
                       >
-                        Vybrat „{activeGuidance.recommendedServiceName}“ v kalendáři
-                        <ArrowRight className="w-4 h-4" />
+                        <span>Vybrat „{activeGuidance.recommendedServiceName}“ v kalendáři</span>
+                        <ArrowRight className="w-4 h-4 shrink-0" />
                       </button>
                     </div>
                   </div>
@@ -468,7 +468,7 @@ export default function App() {
                       <p className="text-xs font-mono text-[#9EC3B4] tracking-wide mb-4">
                         Specializovaná manipulace · 60 min · 2 000 Kč
                       </p>
-                      <h2 className="font-editorial text-4xl md:text-[50px] font-medium leading-[1.08] tracking-tight text-white mb-6">
+                      <h2 className="font-editorial text-3xl sm:text-4xl md:text-[50px] font-medium leading-[1.08] tracking-tight text-white mb-6">
                         Cvičební metoda „Vykřupávání“, manipulace pro úlevu
                       </h2>
                       <p className="text-[15px] md:text-[16px] leading-[1.8] text-white/80 tracking-[0.01em] mb-6">
@@ -523,15 +523,15 @@ export default function App() {
                       <button
                         type="button"
                         onClick={() => handleBookService('vykrupavani', 'honza')}
-                        className="inline-flex items-center gap-2.5 px-7 py-3.5 text-sm font-medium bg-white text-[#111A17] hover:bg-[#EDF4F1] transition-colors whitespace-nowrap cursor-pointer"
+                        className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-3.5 text-sm font-medium bg-white text-[#111A17] hover:bg-[#EDF4F1] transition-colors whitespace-nowrap cursor-pointer"
                       >
                         Vyzkoušejte tuto metodu
-                        <ArrowRight className="w-4 h-4 text-[#14533C]" />
+                        <ArrowRight className="w-4 h-4 text-[#14533C] shrink-0" />
                       </button>
                     </div>
                   </div>
 
-                  <div className="lg:col-span-6 relative overflow-hidden border border-white/15 min-h-[320px]">
+                  <div className="lg:col-span-6 relative overflow-hidden border border-white/15 aspect-[4/3] sm:aspect-[16/10] lg:aspect-auto lg:min-h-[320px]">
                     <SafeImage
                       src={STUDIO_IMAGES.manipulation}
                       alt="Ilustrace silové manipulace a šetrného uvolnění páteře"
@@ -553,7 +553,7 @@ export default function App() {
                   <p className="text-xs font-mono text-[#14533C] mb-3">
                     Bezpečnost na prvním místě
                   </p>
-                  <h2 className="font-editorial text-4xl md:text-5xl font-medium tracking-tight text-[#111A17]">
+                  <h2 className="font-editorial text-3xl sm:text-4xl md:text-5xl font-medium tracking-tight text-[#111A17]">
                     Pro cvičení nesmíte mít tyto komplikace!
                   </h2>
                 </div>
@@ -617,7 +617,7 @@ export default function App() {
                     <p className="text-xs font-mono text-[#14533C] mb-3">
                       Transparentní ceník procedur
                     </p>
-                    <h2 className="font-editorial text-4xl md:text-5xl font-medium tracking-tight text-[#111A17] mb-8">
+                    <h2 className="font-editorial text-3xl sm:text-4xl md:text-5xl font-medium tracking-tight text-[#111A17] mb-8">
                       Ceník masáží a rehabilitací
                     </h2>
 
@@ -703,7 +703,7 @@ export default function App() {
                     <p className="text-xs font-mono text-[#14533C] mb-3">
                       Odborný magazín · 6 kompletních článků
                     </p>
-                    <h2 className="font-editorial text-4xl md:text-5xl font-medium tracking-tight text-[#111A17] mb-3">
+                    <h2 className="font-editorial text-3xl sm:text-4xl md:text-5xl font-medium tracking-tight text-[#111A17] mb-3">
                       Aktuality a zajímavosti
                     </h2>
                     <p className="text-sm md:text-base text-[#4A5852]">
@@ -779,7 +779,7 @@ export default function App() {
               <div className="max-w-[1200px] mx-auto px-5 md:px-8">
                 <div className="max-w-2xl mb-14">
                   <p className="text-xs font-mono text-[#14533C] mb-3">Tým masérny na Ládví</p>
-                  <h2 className="font-editorial text-4xl md:text-5xl font-medium tracking-tight text-[#111A17] mb-3">
+                  <h2 className="font-editorial text-3xl sm:text-4xl md:text-5xl font-medium tracking-tight text-[#111A17] mb-3">
                     O nás — služby, které Vám můžeme nabídnout
                   </h2>
                   <p className="text-sm md:text-base text-[#4A5852]">
@@ -792,16 +792,16 @@ export default function App() {
                   {THERAPISTS.map((person) => (
                     <div
                       key={person.id}
-                      className="bg-white border border-[#E1E6E3] p-8 md:p-10 flex flex-col justify-between"
+                      className="bg-white border border-[#E1E6E3] p-6 sm:p-8 md:p-10 flex flex-col justify-between"
                     >
                       <div>
-                        <div className="flex items-center justify-between gap-4 pb-6 border-b border-[#E1E6E3]">
-                          <div className="flex items-center gap-5">
-                            <div className="w-16 h-16 bg-[#111A17] text-white flex items-center justify-center font-editorial text-2xl font-medium shrink-0">
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 pb-6 border-b border-[#E1E6E3]">
+                          <div className="flex items-center gap-4 sm:gap-5 min-w-0">
+                            <div className="w-14 h-14 sm:w-16 sm:h-16 bg-[#111A17] text-white flex items-center justify-center font-editorial text-2xl font-medium shrink-0">
                               {person.monogram}
                             </div>
-                            <div>
-                              <h3 className="font-editorial text-3xl font-medium text-[#111A17]">
+                            <div className="min-w-0">
+                              <h3 className="font-editorial text-2xl sm:text-3xl font-medium text-[#111A17]">
                                 {person.name}
                               </h3>
                               <p className="text-xs text-[#4A5852] mt-0.5">{person.role}</p>
@@ -809,7 +809,7 @@ export default function App() {
                           </div>
                           <a
                             href={person.phoneHref}
-                            className="text-xs font-mono text-[#14533C] hover:underline whitespace-nowrap"
+                            className="text-xs font-mono text-[#14533C] hover:underline whitespace-nowrap self-start sm:self-center"
                           >
                             {person.phone}
                           </a>
@@ -872,17 +872,17 @@ export default function App() {
                   <p className="text-xs font-mono text-[#14533C] mb-3">
                     Kde nás najdete · Metro C Ládví
                   </p>
-                  <h2 className="font-editorial text-4xl md:text-5xl font-medium tracking-tight text-[#111A17]">
+                  <h2 className="font-editorial text-3xl sm:text-4xl md:text-5xl font-medium tracking-tight text-[#111A17]">
                     Kontakt na naše masérské studio v Praze
                   </h2>
                 </div>
 
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
-                  <div className="lg:col-span-5 border border-[#E1E6E3] bg-[#F8F9F8] p-7 md:p-9 flex flex-col justify-between gap-8">
+                  <div className="lg:col-span-5 border border-[#E1E6E3] bg-[#F8F9F8] p-6 sm:p-7 md:p-9 flex flex-col justify-between gap-8">
                     <div className="space-y-6">
                       <div>
                         <div className="flex items-center gap-2 text-xs font-mono text-[#14533C] mb-2">
-                          <MapPin className="w-4 h-4" />
+                          <MapPin className="w-4 h-4 shrink-0" />
                           Adresa studia
                         </div>
                         <p className="text-lg font-medium text-[#111A17]">
@@ -897,33 +897,37 @@ export default function App() {
                         </p>
                         <a
                           href="tel:+420727977073"
-                          className="flex items-center justify-between py-2 text-sm text-[#111A17] hover:text-[#14533C] transition-colors"
+                          className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 py-2 text-sm text-[#111A17] hover:text-[#14533C] transition-colors"
                         >
-                          <span className="inline-flex items-center gap-2">
+                          <span className="inline-flex items-center gap-2 shrink-0">
                             <Phone className="w-4 h-4 text-[#14533C]" />
                             Telefon Václav
                           </span>
-                          <span className="font-mono font-medium">+420 727 977 073</span>
+                          <span className="font-mono font-medium whitespace-nowrap">
+                            +420 727 977 073
+                          </span>
                         </a>
                         <a
                           href="tel:+420728767072"
-                          className="flex items-center justify-between py-2 text-sm text-[#111A17] hover:text-[#14533C] transition-colors"
+                          className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 py-2 text-sm text-[#111A17] hover:text-[#14533C] transition-colors"
                         >
-                          <span className="inline-flex items-center gap-2">
+                          <span className="inline-flex items-center gap-2 shrink-0">
                             <Phone className="w-4 h-4 text-[#14533C]" />
                             Telefon Honza
                           </span>
-                          <span className="font-mono font-medium">+420 728 767 072</span>
+                          <span className="font-mono font-medium whitespace-nowrap">
+                            +420 728 767 072
+                          </span>
                         </a>
                         <a
                           href={`mailto:${STUDIO_CONTACT.email}`}
-                          className="flex items-center justify-between py-2 text-sm text-[#111A17] hover:text-[#14533C] transition-colors"
+                          className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 py-2 text-sm text-[#111A17] hover:text-[#14533C] transition-colors"
                         >
-                          <span className="inline-flex items-center gap-2">
+                          <span className="inline-flex items-center gap-2 shrink-0">
                             <Mail className="w-4 h-4 text-[#14533C]" />
                             E-mail
                           </span>
-                          <span className="font-mono text-xs sm:text-sm">
+                          <span className="font-mono text-xs sm:text-sm break-all sm:break-normal">
                             {STUDIO_CONTACT.email}
                           </span>
                         </a>
@@ -940,18 +944,18 @@ export default function App() {
                     <button
                       type="button"
                       onClick={() => handleNavigateSection('rezervace')}
-                      className="w-full py-3 px-5 text-sm font-medium bg-[#14533C] text-white hover:bg-[#0E3D2C] transition-colors cursor-pointer"
+                      className="w-full py-3.5 px-5 text-sm font-medium bg-[#14533C] text-white hover:bg-[#0E3D2C] transition-colors cursor-pointer"
                     >
                       Rezervovat online v kalendáři
                     </button>
                   </div>
 
                   {/* Interactive Google Maps Embed from original page */}
-                  <div className="lg:col-span-7 border border-[#E1E6E3] bg-[#F2F5F3] min-h-[380px] lg:min-h-[480px] overflow-hidden">
+                  <div className="lg:col-span-7 border border-[#E1E6E3] bg-[#F2F5F3] min-h-[300px] sm:min-h-[380px] lg:min-h-[480px] overflow-hidden">
                     <iframe
                       title="Mapa masérského studia Masáže na Ládví, Střelničná 1660/31"
                       src={STUDIO_CONTACT.mapsEmbedUrl}
-                      className="w-full h-full min-h-[380px] lg:min-h-[480px] border-0"
+                      className="w-full h-full min-h-[300px] sm:min-h-[380px] lg:min-h-[480px] border-0"
                       allowFullScreen
                       loading="lazy"
                       referrerPolicy="no-referrer-when-downgrade"
@@ -976,32 +980,32 @@ export default function App() {
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-6 text-xs">
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-3 text-xs">
               <button
                 type="button"
                 onClick={() => handleNavigateSection('sluzby')}
-                className="hover:text-white transition-colors cursor-pointer"
+                className="py-1 hover:text-white transition-colors cursor-pointer"
               >
                 Služby
               </button>
               <button
                 type="button"
                 onClick={() => handleNavigateSection('rezervace')}
-                className="hover:text-white transition-colors cursor-pointer"
+                className="py-1 hover:text-white transition-colors cursor-pointer"
               >
                 Rezervace
               </button>
               <button
                 type="button"
                 onClick={() => handleNavigateSection('cenik')}
-                className="hover:text-white transition-colors cursor-pointer"
+                className="py-1 hover:text-white transition-colors cursor-pointer"
               >
                 Ceník
               </button>
               <button
                 type="button"
                 onClick={() => handleNavigateSection('clanky')}
-                className="hover:text-white transition-colors cursor-pointer"
+                className="py-1 hover:text-white transition-colors cursor-pointer"
               >
                 Články
               </button>
@@ -1009,7 +1013,7 @@ export default function App() {
                 href="https://share.google/1UW0yPwqjrmVjutNz"
                 target="_blank"
                 rel="noreferrer"
-                className="text-white/55 hover:text-white transition-colors"
+                className="py-1 text-white/55 hover:text-white transition-colors"
               >
                 NR WEB MEDIA
               </a>

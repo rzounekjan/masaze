@@ -59,13 +59,16 @@ export interface TherapistProfile {
   specialties: string[];
 }
 
+const BASE_URL = import.meta.env.BASE_URL || '/';
+
 export const STUDIO_IMAGES = {
-  hero: '/src/assets/images/hero_massage_studio_1797348683328.jpg',
-  cupping: '/src/assets/images/service_cupping_therapy_1797348682197.jpg',
-  smSystem: '/src/assets/images/service_sm_system_1797348684720.jpg',
-  relaxation: '/src/assets/images/service_relaxation_massage_1797348686116.jpg',
-  sports: '/src/assets/images/service_sports_massage_1797348686715.jpg',
-  manipulation: '/src/assets/images/method_spinal_manipulation_1797348686115.jpg',
+  hero: `${BASE_URL}src/assets/images/hero_massage_studio_1797348683328.jpg`,
+  cupping: `${BASE_URL}src/assets/images/service_cupping_therapy_1797348682197.jpg`,
+  smSystem: `${BASE_URL}src/assets/images/service_sm_system_1797348684720.jpg`,
+  relaxation: `${BASE_URL}src/assets/images/service_relaxation_massage_1797348686116.jpg`,
+  sports: `${BASE_URL}src/assets/images/service_sports_massage_1797348686715.jpg`,
+  sportsArticle: `${BASE_URL}src/assets/images/article_sports_recovery_1797351858198.jpg`,
+  manipulation: `${BASE_URL}src/assets/images/method_spinal_manipulation_1797348686115.jpg`,
 } as const;
 
 // Validation rules synchronized verbatim with firebase-blueprint.json & firestore.rules
@@ -393,8 +396,8 @@ export const STUDIO_ARTICLES: StudioArticle[] = [
     category: 'Sportovní výkon',
     readMinutes: 4,
     author: 'Václav Kefurt',
-    image: STUDIO_IMAGES.sports,
-    imageAlt: 'Sportovní masáž pro rychlou regeneraci svalů',
+    image: STUDIO_IMAGES.sportsArticle,
+    imageAlt: 'Sportovní masáž a regenerace zad a ramen pro sportovce',
     relatedServiceId: 'sportovni-60',
     relatedServiceLabel: 'Rezervovat sportovní masáž (od 600 Kč)',
     pullQuote:

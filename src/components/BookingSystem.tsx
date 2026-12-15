@@ -311,7 +311,55 @@ export function BookingSystem({
     durationMin: number;
     priceCzk: number;
     isOnRequest: boolean;
+    emailSent?: boolean;
   } | null>(null);
+
+  const [adminEmailStatus, setAdminEmailStatus] = useState<{
+    configured: boolean;
+    studioEmail: string;
+  } | null>(null);
+
+  const sendBookingNotification = async (
+    currentUser: User,
+    payload: {
+      eventType: 'created' | 'cancelled';
+      bookingId: string;
+      serviceName: string;
+      therapistName: string;
+      date: string;
+      time: string;
+      durationMin: number;
+      priceCzk: number;
+      isOnRequest: boolean;
+      clientName: string;
+      clientEmail: string;
+      clientPhone: string;
+      note: string;
+    }
+  ): Promise<{ sent: boolean; configured: boolean }> => {
+    try {
+      const idToken = await currentUser.getIdToken();
+      const response = await fetch('/api/bookings/notify', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${idToken}`,
+        },
+        body: JSON.stringify(payload),
+      });
+      if (!response.ok) return { sent: false, configured: false };
+      const data = (await response.json()) as {
+        sent?: boolean;
+        configured?: boolean;
+      };
+      return {
+        sent: Boolean(data.sent),
+        configured: Boolean(data.configured),
+      };
+    } catch {
+      return { sent: false, configured: false };
+    }
+  };
 
   // Sync external preselections (e.g. clicking "Vyzkoušejte tuto metodu" or therapist CTA)
   useEffect(() => {
@@ -485,6 +533,31 @@ export function BookingSystem({
 
     return unsub;
   }, [authReady, uid, isAdmin, activeTab, todayIso]);
+
+  // Check whether server email notifications are configured (admin tab only)
+  useEffect(() => {
+    if (!authReady || !user || !isAdmin || activeTab !== 'admin') return;
+    let cancelled = false;
+    void (async () => {
+      try {
+        const idToken = await user.getIdToken();
+        const res = await fetch('/api/bookings/email-status', {
+          headers: { Authorization: `Bearer ${idToken}` },
+        });
+        if (!res.ok || cancelled) return;
+        const data = (await res.json()) as {
+          configured: boolean;
+          studioEmail: string;
+        };
+        if (!cancelled) setAdminEmailStatus(data);
+      } catch {
+        // Ignore network error
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [authReady, user, isAdmin, activeTab]);
 
   const selectedService: StudioService = useMemo(
     () =>
@@ -686,6 +759,22 @@ export function BookingSystem({
 
       await batch.commit();
 
+      const emailResult = await sendBookingNotification(user, {
+        eventType: 'created',
+        bookingId,
+        serviceName: selectedService.name,
+        therapistName: selectedTherapistProfile.name,
+        date: selectedDate,
+        time: selectedTime,
+        durationMin: selectedService.durationMin,
+        priceCzk: selectedService.priceCzk,
+        isOnRequest: selectedDayInfo.isOnRequest,
+        clientName: trimmedName,
+        clientEmail: trimmedEmail,
+        clientPhone: trimmedPhone,
+        note: trimmedNote,
+      });
+
       setConfirmedReceipt({
         id: bookingId,
         serviceName: selectedService.name,
@@ -695,6 +784,7 @@ export function BookingSystem({
         durationMin: selectedService.durationMin,
         priceCzk: selectedService.priceCzk,
         isOnRequest: selectedDayInfo.isOnRequest,
+        emailSent: emailResult.sent,
       });
       setSelectedTime(null);
       setNote('');
@@ -732,6 +822,22 @@ export function BookingSystem({
       });
       batch.delete(doc(db, 'bookedSlots', booking.slotId));
       await batch.commit();
+
+      void sendBookingNotification(user, {
+        eventType: 'cancelled',
+        bookingId: booking.id,
+        serviceName: booking.serviceName,
+        therapistName: booking.therapistName,
+        date: booking.date,
+        time: booking.time,
+        durationMin: booking.durationMin,
+        priceCzk: booking.priceCzk,
+        isOnRequest: booking.isOnRequest,
+        clientName: booking.clientName,
+        clientEmail: booking.clientEmail,
+        clientPhone: booking.clientPhone,
+        note: booking.note,
+      });
     } catch (err) {
       try {
         handleFirestoreError(err, OperationType.UPDATE, `bookings/${booking.id}`);
@@ -892,6 +998,8 @@ export function BookingSystem({
                   {confirmedReceipt.isOnRequest
                     ? 'Vybrali jste den v režimu „Dle domluvy“. Václav nebo Honza vás bude brzy kontaktovat pro finální potvrzení hodiny.'
                     : 'Těšíme se na vás v našem studiu v obchodním domě Ládví (Střelničná 1660/31, Praha 8). Svou rezervaci kdykoli uvidíte v záložce Moje rezervace.'}
+                  {confirmedReceipt.emailSent &&
+                    ' Potvrzení jsme právě odeslali na váš e-mail a upozornění do studia.'}
                 </p>
 
                 <dl className="grid grid-cols-1 sm:grid-cols-2 gap-y-4 gap-x-8 py-6 border-y border-[#E1E6E3] text-sm">
@@ -1543,13 +1651,20 @@ export function BookingSystem({
         {/* TAB 3: STUDIO ADMIN MANAGEMENT (Only visible to verified admin) */}
         {activeTab === 'admin' && isAdmin && (
           <div className="pt-10">
-            <div className="flex items-center justify-between mb-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
               <div className="flex items-center gap-2.5">
                 <ShieldCheck className="w-5 h-5 text-[#14533C]" />
                 <h3 className="font-editorial text-2xl md:text-3xl font-medium text-[#111A17]">
                   Nadcházející rezervace studia ({adminBookings.length})
                 </h3>
               </div>
+              {adminEmailStatus && (
+                <p className="text-xs text-[#4A5852]">
+                  {adminEmailStatus.configured
+                    ? `Automatické e-maily jsou aktivní (${adminEmailStatus.studioEmail})`
+                    : `Pro aktivaci e-mailů na ${adminEmailStatus.studioEmail} nastavte v AI Studio Secrets proměnné SMTP_USER a SMTP_PASS (nebo RESEND_API_KEY).`}
+                </p>
+              )}
             </div>
 
             {adminBookings.length === 0 ? (

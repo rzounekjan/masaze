@@ -52,7 +52,7 @@ interface LocalBookingReceipt {
   clientEmail: string;
   clientPhone: string;
   note: string;
-  emailStatus: 'sent' | 'needs_activation' | 'fallback';
+  emailStatus: 'sent' | 'sent_studio' | 'needs_activation' | 'fallback';
 }
 
 interface BookingSystemProps {
@@ -63,6 +63,8 @@ interface BookingSystemProps {
 
 const LOCAL_BOOKINGS_STORAGE_KEY = 'masaze_ladvi_local_bookings_v1';
 const STUDIO_NOTIFICATION_EMAIL = STUDIO_CONTACT.email; // vimtolipnezty@gmail.com
+// Public client-side Web3Forms form identifier bound to vimtolipnezty@gmail.com
+const DEFAULT_WEB3FORMS_ACCESS_KEY = '0e922995-3cac-460c-ae78-4bf5479aae9c';
 
 const WEEKDAY_SHORT_CS = ['Ne', 'Po', 'Út', 'St', 'Čt', 'Pá', 'So'];
 const WEEKDAY_HEADER_MON_FIRST = ['Po', 'Út', 'St', 'Čt', 'Pá', 'So', 'Ne'];
@@ -295,16 +297,34 @@ async function sendBookingEmails(payload: {
   clientPhone: string;
   note: string;
   website: string;
-}): Promise<'sent' | 'needs_activation' | 'fallback'> {
+}): Promise<'sent' | 'sent_studio' | 'needs_activation' | 'fallback'> {
   const isStaticGithubPages =
     typeof window !== 'undefined' &&
     window.location.hostname.toLowerCase().endsWith('.github.io');
 
-  // 1. Primary path: server-side SMTP / Resend endpoint (AI Studio / Cloud Run)
-  if (!isStaticGithubPages) {
+  const configuredApiBase = (
+    (import.meta.env.VITE_BOOKING_API_URL as string | undefined) || ''
+  )
+    .trim()
+    .replace(/\/+$/, '');
+
+  const dateLabel = formatCzechDate(payload.date);
+  const priceLabel = `${payload.priceCzk.toLocaleString('cs-CZ')} Kč`;
+  const modeLabel = payload.isOnRequest
+    ? 'Požadavek na termín (Dle domluvy — Pá–Ne)'
+    : 'Potvrzená online rezervace (Po–Čt)';
+
+  // 1. Primary path: own server-side SMTP / Resend endpoint (AI Studio / Cloud Run or configured API URL)
+  const notifyEndpoint = configuredApiBase
+    ? `${configuredApiBase}/api/bookings/notify`
+    : !isStaticGithubPages
+      ? '/api/bookings/notify'
+      : null;
+
+  if (notifyEndpoint) {
     try {
       const res = await fetchWithTimeout(
-        '/api/bookings/notify',
+        notifyEndpoint,
         {
           method: 'POST',
           headers: {
@@ -313,7 +333,7 @@ async function sendBookingEmails(payload: {
           },
           body: JSON.stringify(payload),
         },
-        5000
+        6000
       );
 
       if (res.ok) {
@@ -329,18 +349,62 @@ async function sendBookingEmails(payload: {
         }
       }
     } catch {
-      // Backend unavailable or timed out — fall through to FormSubmit
+      // Backend unavailable or timed out — continue to static fallback options
     }
   }
 
-  // 2. Zero-backend email path (works on GitHub Pages AND when SMTP secrets aren't set yet)
-  try {
-    const dateLabel = formatCzechDate(payload.date);
-    const priceLabel = `${payload.priceCzk.toLocaleString('cs-CZ')} Kč`;
-    const modeLabel = payload.isOnRequest
-      ? 'Požadavek na termín (Dle domluvy — Pá–Ne)'
-      : 'Potvrzená online rezervace (Po–Čt)';
+  // 2. Fast static-site path: Web3Forms (works reliably on GitHub Pages in ~100ms)
+  const web3FormsKey = (
+    (import.meta.env.VITE_WEB3FORMS_ACCESS_KEY as string | undefined) ||
+    DEFAULT_WEB3FORMS_ACCESS_KEY
+  ).trim();
 
+  if (web3FormsKey) {
+    try {
+      const res = await fetchWithTimeout(
+        'https://api.web3forms.com/submit',
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Accept: 'application/json',
+          },
+          body: JSON.stringify({
+            access_key: web3FormsKey,
+            subject: `Nová rezervace: ${payload.serviceName} — ${dateLabel} v ${payload.time} (${payload.therapistName})`,
+            from_name: 'Masáže na Ládví — Online rezervace',
+            name: payload.clientName,
+            email: payload.clientEmail,
+            replyto: payload.clientEmail,
+            botcheck: false,
+            Režim: modeLabel,
+            Procedura: payload.serviceName,
+            Terapeut: payload.therapistName,
+            'Datum a čas': `${dateLabel} v ${payload.time}`,
+            'Délka a cena': `${payload.durationMin} min / ${priceLabel}`,
+            'Jméno klienta': payload.clientName,
+            Telefon: payload.clientPhone,
+            'E-mail klienta': payload.clientEmail,
+            Poznámka: payload.note || 'Bez poznámky',
+            'Kód rezervace': payload.bookingId,
+          }),
+        },
+        8000
+      );
+
+      if (res.ok) {
+        const data = (await res.json()) as { success?: boolean };
+        if (data.success) {
+          return 'sent_studio';
+        }
+      }
+    } catch {
+      // Continue to FormSubmit
+    }
+  }
+
+  // 3. Zero-config FormSubmit fallback using FormData (avoids CORS OPTIONS preflight)
+  try {
     const autoresponseText = [
       `Dobrý den, ${payload.clientName},`,
       ``,
@@ -357,35 +421,38 @@ async function sendBookingEmails(payload: {
       `Kontakt pro případnou změnu termínu: Václav +420 727 977 073 | Honza +420 728 767 072`,
     ].join('\n');
 
+    const formData = new FormData();
+    formData.append('name', payload.clientName);
+    formData.append('email', payload.clientEmail);
+    formData.append('_replyto', payload.clientEmail);
+    formData.append(
+      '_subject',
+      `Nová rezervace: ${payload.serviceName} — ${dateLabel} v ${payload.time} (${payload.therapistName})`
+    );
+    formData.append('_autoresponse', autoresponseText);
+    formData.append('_template', 'table');
+    formData.append('_captcha', 'false');
+    formData.append('Režim', modeLabel);
+    formData.append('Procedura', payload.serviceName);
+    formData.append('Terapeut', payload.therapistName);
+    formData.append('Datum a čas', `${dateLabel} v ${payload.time}`);
+    formData.append('Délka a cena', `${payload.durationMin} min / ${priceLabel}`);
+    formData.append('Jméno klienta', payload.clientName);
+    formData.append('Telefon', payload.clientPhone);
+    formData.append('E-mail klienta', payload.clientEmail);
+    formData.append('Poznámka', payload.note || 'Bez poznámky');
+    formData.append('Kód rezervace', payload.bookingId);
+
     const formSubmitRes = await fetchWithTimeout(
       `https://formsubmit.co/ajax/${encodeURIComponent(STUDIO_NOTIFICATION_EMAIL)}`,
       {
         method: 'POST',
         headers: {
-          'Content-Type': 'application/json',
           Accept: 'application/json',
         },
-        body: JSON.stringify({
-          name: payload.clientName,
-          email: payload.clientEmail,
-          _replyto: payload.clientEmail,
-          _subject: `Nová rezervace: ${payload.serviceName} — ${dateLabel} v ${payload.time} (${payload.therapistName})`,
-          _autoresponse: autoresponseText,
-          _template: 'table',
-          _captcha: 'false',
-          Režim: modeLabel,
-          Procedura: payload.serviceName,
-          Terapeut: payload.therapistName,
-          'Datum a čas': `${dateLabel} v ${payload.time}`,
-          'Délka a cena': `${payload.durationMin} min / ${priceLabel}`,
-          'Jméno klienta': payload.clientName,
-          Telefon: payload.clientPhone,
-          'E-mail klienta': payload.clientEmail,
-          Poznámka: payload.note || 'Bez poznámky',
-          'Kód rezervace': payload.bookingId,
-        }),
+        body: formData,
       },
-      12000
+      7000
     );
 
     if (formSubmitRes.ok) {
@@ -402,7 +469,7 @@ async function sendBookingEmails(payload: {
       }
     }
   } catch {
-    // Timed out or blocked by browser/network — handled gracefully with mailto fallback
+    // External relay unavailable/timed out — fallback to 1-click mailto
   }
 
   return 'fallback';
@@ -911,6 +978,15 @@ export function BookingSystem({
                   </div>
                 )}
 
+                {confirmedReceipt.emailStatus === 'sent_studio' && (
+                  <div className="mb-6 p-4 bg-[#EDF4F1] border border-[#14533C]/25 text-xs text-[#111A17] leading-relaxed">
+                    Rezervace byla okamžitě odeslána do studia na{' '}
+                    <span className="font-mono font-medium">{STUDIO_NOTIFICATION_EMAIL}</span> a
+                    zapsána do kalendáře. Termín si můžete ihned uložit do svého kalendáře tlačítkem
+                    níže.
+                  </div>
+                )}
+
                 {confirmedReceipt.emailStatus === 'needs_activation' && (
                   <div className="mb-6 p-4 bg-[#FFFBEB] border border-[#F59E0B]/40 text-xs text-[#78350F] leading-relaxed">
                     Termín je bezpečně uložen v kalendáři. Pro aktivaci prvního automatického
@@ -923,8 +999,9 @@ export function BookingSystem({
                 {confirmedReceipt.emailStatus === 'fallback' && (
                   <div className="mb-6 p-4 bg-[#FFFBEB] border border-[#F59E0B]/40 text-xs text-[#78350F] leading-relaxed space-y-2">
                     <p>
-                      Termín je bezpečně uložen v kalendáři studia, ale váš prohlížeč zablokoval
-                      automatické odeslání e-mailu. Kopii rezervace můžete odeslat jedním kliknutím:
+                      Termín je bezpečně uložen v kalendáři studia. Automatická e-mailová brána
+                      nyní neodpověděla, takže si potvrzení můžete pro jistotu poslat jedním
+                      kliknutím:
                     </p>
                     <a
                       href={buildMailtoFallbackUrl(confirmedReceipt)}

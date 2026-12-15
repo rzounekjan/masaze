@@ -37,6 +37,8 @@ jobs:
       - name: Build static bundle for /masaze/
         env:
           VITE_BASE_PATH: /masaze/
+          VITE_BOOKING_API_URL: ${{ vars.VITE_BOOKING_API_URL }}
+          VITE_WEB3FORMS_ACCESS_KEY: ${{ vars.VITE_WEB3FORMS_ACCESS_KEY }}
         run: npm run build
 
       - name: Prepare SPA fallback and disable Jekyll

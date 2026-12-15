@@ -50,12 +50,18 @@ function isRateLimited(ip: string): boolean {
   return false;
 }
 
+const ALLOWED_EXTERNAL_ORIGINS = new Set(['https://rzounekjan.github.io']);
+
 function isAllowedOrigin(req: Request): boolean {
   const origin = req.headers.origin;
   if (!origin) return true;
 
   try {
     const parsedOrigin = new URL(origin);
+    if (ALLOWED_EXTERNAL_ORIGINS.has(parsedOrigin.origin.toLowerCase())) {
+      return true;
+    }
+
     const forwardedHost = (
       (req.headers['x-forwarded-host'] as string | undefined) ||
       req.headers.host ||
@@ -432,11 +438,33 @@ async function startServer() {
   app.set('trust proxy', 1);
   app.use(express.json({ limit: '16kb' }));
 
+  // Explicit CORS preflight for strictly allowlisted origins (e.g. GitHub Pages calling Cloud Run backend)
+  app.options('/api/bookings/notify', (req: Request, res: Response) => {
+    const origin = req.headers.origin;
+    if (origin && isAllowedOrigin(req)) {
+      res.setHeader('Access-Control-Allow-Origin', origin);
+      res.setHeader('Vary', 'Origin');
+      res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
+      res.setHeader(
+        'Access-Control-Allow-Headers',
+        'Content-Type, X-Requested-With'
+      );
+      res.status(204).end();
+      return;
+    }
+    res.status(403).end();
+  });
+
   // Public booking notification endpoint (sends booking confirmation to studio + client)
   app.post('/api/bookings/notify', async (req: Request, res: Response) => {
+    const origin = req.headers.origin;
     if (!isAllowedOrigin(req) || req.headers['x-requested-with'] !== 'fetch') {
       res.status(403).json({ error: 'Forbidden' });
       return;
+    }
+    if (origin) {
+      res.setHeader('Access-Control-Allow-Origin', origin);
+      res.setHeader('Vary', 'Origin');
     }
 
     const clientIp = req.ip || 'unknown';

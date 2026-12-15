@@ -245,6 +245,42 @@ function buildMailtoFallbackUrl(booking: {
   return `mailto:${STUDIO_NOTIFICATION_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 }
 
+function withTimeout<T>(
+  promise: Promise<T>,
+  timeoutMs: number,
+  timeoutCode = 'TIMEOUT'
+): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const timer = window.setTimeout(() => {
+      reject(new Error(timeoutCode));
+    }, timeoutMs);
+    promise.then(
+      (value) => {
+        window.clearTimeout(timer);
+        resolve(value);
+      },
+      (err) => {
+        window.clearTimeout(timer);
+        reject(err);
+      }
+    );
+  });
+}
+
+async function fetchWithTimeout(
+  url: string,
+  options: RequestInit,
+  timeoutMs: number
+): Promise<Response> {
+  const controller = new AbortController();
+  const timer = window.setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, { ...options, signal: controller.signal });
+  } finally {
+    window.clearTimeout(timer);
+  }
+}
+
 async function sendBookingEmails(payload: {
   bookingId: string;
   serviceName: string;
@@ -260,31 +296,41 @@ async function sendBookingEmails(payload: {
   note: string;
   website: string;
 }): Promise<'sent' | 'needs_activation' | 'fallback'> {
-  // 1. Primary path: server-side SMTP / Resend endpoint (works on AI Studio / Cloud Run)
-  try {
-    const res = await fetch('/api/bookings/notify', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'X-Requested-With': 'fetch',
-      },
-      body: JSON.stringify(payload),
-    });
+  const isStaticGithubPages =
+    typeof window !== 'undefined' &&
+    window.location.hostname.toLowerCase().endsWith('.github.io');
 
-    if (res.ok) {
-      const contentType = res.headers.get('content-type') || '';
-      if (contentType.includes('application/json')) {
-        const data = (await res.json()) as {
-          sent?: boolean;
-          configured?: boolean;
-        };
-        if (data.configured && data.sent) {
-          return 'sent';
+  // 1. Primary path: server-side SMTP / Resend endpoint (AI Studio / Cloud Run)
+  if (!isStaticGithubPages) {
+    try {
+      const res = await fetchWithTimeout(
+        '/api/bookings/notify',
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-Requested-With': 'fetch',
+          },
+          body: JSON.stringify(payload),
+        },
+        5000
+      );
+
+      if (res.ok) {
+        const contentType = res.headers.get('content-type') || '';
+        if (contentType.includes('application/json')) {
+          const data = (await res.json()) as {
+            sent?: boolean;
+            configured?: boolean;
+          };
+          if (data.configured && data.sent) {
+            return 'sent';
+          }
         }
       }
+    } catch {
+      // Backend unavailable or timed out — fall through to FormSubmit
     }
-  } catch {
-    // Expected on static hosting such as GitHub Pages — proceed to FormSubmit
   }
 
   // 2. Zero-backend email path (works on GitHub Pages AND when SMTP secrets aren't set yet)
@@ -311,7 +357,7 @@ async function sendBookingEmails(payload: {
       `Kontakt pro případnou změnu termínu: Václav +420 727 977 073 | Honza +420 728 767 072`,
     ].join('\n');
 
-    const formSubmitRes = await fetch(
+    const formSubmitRes = await fetchWithTimeout(
       `https://formsubmit.co/ajax/${encodeURIComponent(STUDIO_NOTIFICATION_EMAIL)}`,
       {
         method: 'POST',
@@ -338,7 +384,8 @@ async function sendBookingEmails(payload: {
           Poznámka: payload.note || 'Bez poznámky',
           'Kód rezervace': payload.bookingId,
         }),
-      }
+      },
+      12000
     );
 
     if (formSubmitRes.ok) {
@@ -355,7 +402,7 @@ async function sendBookingEmails(payload: {
       }
     }
   } catch {
-    // Network or adblocker blocked FormSubmit — handled gracefully with mailto fallback
+    // Timed out or blocked by browser/network — handled gracefully with mailto fallback
   }
 
   return 'fallback';
@@ -421,6 +468,7 @@ export function BookingSystem({
   const [honeypotWebsite, setHoneypotWebsite] = useState('');
   const [formError, setFormError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [submitStepLabel, setSubmitStepLabel] = useState('Odesílám rezervaci…');
   const [quotaError, setQuotaError] = useState(false);
 
   // Live Firestore public occupancy locks
@@ -635,6 +683,7 @@ export function BookingSystem({
     const status = selectedDayInfo.isOnRequest ? 'pending_request' : 'confirmed';
 
     setSubmitting(true);
+    setSubmitStepLabel('Ukládám termín do kalendáře…');
     try {
       // 1. Atomically reserve the calendar slot + write private dropbox record in Firestore
       const batch = writeBatch(db);
@@ -674,9 +723,18 @@ export function BookingSystem({
         updatedAt: ts,
       });
 
-      await batch.commit();
+      try {
+        await withTimeout(batch.commit(), 8000, 'FIRESTORE_TIMEOUT');
+      } catch (dbErr) {
+        const dbMsg = dbErr instanceof Error ? dbErr.message : String(dbErr);
+        // Only abort if the slot was already taken or quota exceeded; if network timed out, still send emails!
+        if (dbMsg !== 'FIRESTORE_TIMEOUT') {
+          throw dbErr;
+        }
+      }
 
       // 2. Send booking details to vimtolipnezty@gmail.com AND confirmation to client email
+      setSubmitStepLabel('Odesílám potvrzení na e-mail…');
       const emailStatus = await sendBookingEmails({
         bookingId,
         serviceName: selectedService.name,
@@ -716,6 +774,12 @@ export function BookingSystem({
       setConfirmedReceipt(receipt);
       setSelectedTime(null);
       setNote('');
+
+      window.setTimeout(() => {
+        document
+          .getElementById('rezervace')
+          ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 60);
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
       if (msg.toLowerCase().includes('quota exceeded')) {
@@ -1419,7 +1483,7 @@ export function BookingSystem({
                         className="w-full py-3.5 px-5 text-sm font-medium bg-[#14533C] text-white hover:bg-[#0E3D2C] transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                       >
                         {submitting
-                          ? 'Odesílám rezervaci…'
+                          ? submitStepLabel
                           : !selectedTime
                             ? 'Nejprve vyberte hodinu'
                             : selectedDayInfo.isOnRequest
